@@ -327,14 +327,14 @@ internal sealed class DesktopManager
         foreach (var h in st.Desktops[target].ToList())
         {
             if (!Native.IsWindow(h)) { st.Desktops[target].Remove(h); continue; }
-            Native.ShowWindow(h, Native.SW_SHOWNA);
-            _hidden.Remove(h);
+            if (_hidden.Remove(h))
+                Native.ShowWindow(h, Native.SW_SHOWNA);
         }
 
         // Odağı hedef masaüstünde en son aktif olan pencereye ver
         IntPtr focus = st.LastActive[target];
-        if (!Native.IsWindow(focus) || !st.Desktops[target].Contains(focus))
-            focus = st.Desktops[target].FirstOrDefault(h => Native.IsWindow(h) && !Native.IsIconic(h));
+        if (!Native.IsWindowVisible(focus) || !st.Desktops[target].Contains(focus))
+            focus = st.Desktops[target].FirstOrDefault(h => Native.IsWindowVisible(h) && !Native.IsIconic(h));
         if (focus != IntPtr.Zero)
             Native.SetForegroundWindow(focus);
 
